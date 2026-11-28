@@ -9,7 +9,7 @@ const STATUS_LABEL = {
   PENDING: "Pending",
 };
 
-const OFFICE_LABELS = {
+const CLEARANCE_OFFICE_LABELS = {
   library: "Library",
   accounting: "Accounting",
 };
@@ -57,9 +57,9 @@ function officeCopy(record, titles) {
   return "No blocking record and no sign-off yet.";
 }
 
-function officeLabel(code) {
-  if (OFFICE_LABELS[code]) {
-    return OFFICE_LABELS[code];
+function clearanceOfficeLabel(code) {
+  if (CLEARANCE_OFFICE_LABELS[code]) {
+    return CLEARANCE_OFFICE_LABELS[code];
   }
   return String(code || "Office")
     .replaceAll("_", " ")
@@ -90,7 +90,7 @@ function officeIcon(code) {
   return iconSvg('<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>');
 }
 
-function formatDate(isoDate) {
+function clearanceFormatDate(isoDate) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("en-US", {
     month: "short",
@@ -162,7 +162,7 @@ function renderDeadline(payload) {
   const stamp = document.getElementById("announcement-date");
   const completion = document.getElementById("stat-completion");
   if (payload.deadline) {
-    const shortDate = formatDate(payload.deadline);
+    const shortDate = clearanceFormatDate(payload.deadline);
     if (line) {
       line.textContent = `The clearance deadline is ${shortDate}. Complete every office requirement before that date.`;
     }
@@ -229,7 +229,7 @@ function renderOffices(payload) {
     text.className = "min-w-0 flex-1";
     const name = document.createElement("p");
     name.className = "text-sm font-medium text-green-900";
-    name.textContent = officeLabel(office.office);
+    name.textContent = clearanceOfficeLabel(office.office);
     const description = document.createElement("p");
     description.id = descriptionId;
     description.className = "sr-only";
@@ -257,7 +257,7 @@ function renderOfficeDetail(payload) {
   const code = detail.dataset.office || "";
   const offices = payload.offices || [];
   const office = offices.find((item) => item.office === code);
-  setText("office-title", officeLabel(code));
+  setText("office-title", clearanceOfficeLabel(code));
   const badge = document.getElementById("office-badge");
   if (!payload.linked) {
     setBadge(badge, "PENDING");

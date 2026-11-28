@@ -31,3 +31,6 @@ class Config:
         app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
         secure = os.environ.get("SESSION_COOKIE_SECURE", "").strip().lower()
         app.config["SESSION_COOKIE_SECURE"] = secure in {"1", "true", "yes"}
+        if os.environ.get("VERCEL", "").strip() == "1":
+            app.config["SESSION_COOKIE_SECURE"] = True
+            app.config["PREFERRED_URL_SCHEME"] = "https"

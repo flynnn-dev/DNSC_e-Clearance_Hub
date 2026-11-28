@@ -1,6 +1,9 @@
 """DNSC e-Clearance Hub application factory."""
 
+import os
+
 from flask import Flask, jsonify
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.api.clearance import bp as clearance_api_bp
 from app.api.reports import bp as reports_api_bp
@@ -8,6 +11,7 @@ from app.api.slips import bp as slips_api_bp
 from app.auth.routes import bp as auth_bp
 from app.auth.session import current_user
 from app.config import Config
+from app.db.users import connect
 from app.security.csrf import csrf_token
 from app.ui.routes import bp as ui_bp
 
@@ -15,6 +19,8 @@ from app.ui.routes import bp as ui_bp
 def create_app() -> Flask:
     app = Flask(__name__)
     Config.apply(app)
+    if os.environ.get("VERCEL", "").strip() == "1":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     app.register_blueprint(ui_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(clearance_api_bp)
@@ -23,10 +29,33 @@ def create_app() -> Flask:
 
     @app.context_processor
     def inject_account():
-        return {"current_user": current_user(), "csrf_token": csrf_token()}
+        user = current_user()
+        return {
+            "current_user": user,
+            "csrf_token": csrf_token(),
+            "account_name": _account_name(user),
+        }
 
     @app.get("/health")
     def health():
         return jsonify(status="ok")
 
     return app
+
+
+def _account_name(user) -> str:
+    """Prefer the name on the linked student number over the email prefix."""
+    if user is None:
+        return ""
+    fallback = str(user["email"]).split("@", 1)[0]
+    if user["role"] != "student":
+        return fallback
+    with connect() as connection:
+        row = connection.execute(
+            "SELECT display_name FROM students WHERE user_id = %s",
+            (user["id"],),
+        ).fetchone()
+    if row is None:
+        return fallback
+    name = str(row[0] or "").strip()
+    return name or fallback

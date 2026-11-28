@@ -37,6 +37,14 @@ def test_dashboards_require_sign_in(client):
     assert client.get("/staff", follow_redirects=False).status_code == 302
 
 
+def test_vercel_forces_a_secure_session_cookie(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("SECRET_KEY", "test-secret-key")
+    app = create_app()
+    assert app.config["SESSION_COOKIE_SECURE"] is True
+    assert app.config["PREFERRED_URL_SCHEME"] == "https"
+
+
 def test_missing_secret_key_stops_startup(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "")
     with pytest.raises(RuntimeError, match="SECRET_KEY"):

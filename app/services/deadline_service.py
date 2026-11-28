@@ -2,6 +2,8 @@
 
 from datetime import date, timedelta
 
+from psycopg.errors import UniqueViolation
+
 from app.db.postgres_repo import connect_postgres
 from app.integrations.holiday_client import HolidayClient, HolidayError
 
@@ -61,6 +63,8 @@ def _years_for(start: date, working_days: int) -> list[int]:
 
 
 def _holidays_for_year(database_url: str, year: int, client: HolidayClient) -> set[date]:
+    if _year_was_saved(database_url, year):
+        return _saved_dates(database_url, year)
     try:
         fetched = client.fetch_year(year)
     except HolidayError as exc:
@@ -71,7 +75,10 @@ def _holidays_for_year(database_url: str, year: int, client: HolidayClient) -> s
                 f"Philippine holidays for {year} are unavailable, so the deadline was not calculated."
             ) from exc
         return saved
-    _replace_year(database_url, year, fetched)
+    try:
+        _replace_year(database_url, year, fetched)
+    except UniqueViolation:
+        return _saved_dates(database_url, year)
     _log(database_url, year, "accepted", f"Saved {len(fetched)} public holidays.")
     return {item["date"] for item in fetched}
 
@@ -115,6 +122,9 @@ def _replace_year(database_url: str, year: int, holidays: list[dict]) -> None:
                 """
                 INSERT INTO public_holidays (holiday_date, local_name, name)
                 VALUES (%s, %s, %s)
+                ON CONFLICT (holiday_date) DO UPDATE
+                SET local_name = EXCLUDED.local_name,
+                    name = EXCLUDED.name
                 """,
                 (item["date"], item["local_name"], item["name"]),
             )

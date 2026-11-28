@@ -1,10 +1,10 @@
 {% extends "staff/shell.html" %}
 
-{% block title %}Staff office · DNSC e-Clearance Hub{% endblock %}
+{% block title %}Staff dashboard · DNSC e-Clearance Hub{% endblock %}
 
 {% block content %}
   <h1 class="text-2xl font-semibold tracking-tight text-green-900 sm:text-3xl">Office clearance</h1>
-  <p class="mt-1 text-sm text-slate-600">{{ current_user.office|capitalize }} staff</p>
+  <p class="mt-1 text-sm text-slate-600">{{ current_user.office|capitalize }} staff. Open Students to hold or sign off.</p>
   <p id="office-alert" class="mt-4 hidden rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status"></p>
 
   <section class="mt-6 grid gap-4 sm:grid-cols-3">

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon, seal %}
+
+{% block title %}DNSC e-Clearance Hub{% endblock %}
+
+{% block body %}
+  <div class="min-h-screen bg-[#F4F7FB]">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <a class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700" href="{{ url_for('ui.home') }}">
+          {{ seal("h-11 w-11") }}
+          <span class="leading-tight">
+            <span class="block text-sm font-semibold text-green-900">DNSC</span>
+            <span class="block text-xs text-slate-500">e-Clearance Hub</span>
+          </span>
+        </a>
+        <a class="btn btn-primary" href="{{ url_for('ui.login_page') }}">Sign in</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">
+        <div>
+          <p class="text-sm font-medium text-green-700">Davao del Norte State College</p>
+          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-green-900 sm:text-4xl">DNSC e-Clearance Hub</h1>
+          <p class="mt-4 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">Library and Accounting clearance in one place. Sign in to see your own status, or to hold and sign off for your office.</p>
+          <a class="btn btn-primary mt-6" href="{{ url_for('ui.login_page') }}">Sign in</a>
+        </div>
+        <div class="overflow-hidden rounded-3xl shadow-xl" style="min-height: 18rem">
+          <img class="h-full w-full object-cover" style="min-height: 18rem" src="{{ url_for('static', filename='img/dnsc-campus.jpg') }}" alt="Davao del Norte State College campus building">
+        </div>
+      </section>
+
+      <section class="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-16 sm:grid-cols-3 sm:px-6" aria-label="How clearance works">
+        <article class="card">
+          <p class="text-xs font-medium tracking-wide text-green-700">01</p>
+          <span class="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("clipboard") }}</span>
+          <h2 class="mt-4 text-base font-semibold text-green-900">Students</h2>
+          <p class="mt-2 text-sm leading-6">See Library and Accounting together, including a hold reason and the clearance deadline.</p>
+        </article>
+        <article class="card">
+          <p class="text-xs font-medium tracking-wide text-green-700">02</p>
+          <span class="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("users") }}</span>
+          <h2 class="mt-4 text-base font-semibold text-green-900">Staff</h2>
+          <p class="mt-2 text-sm leading-6">Hold or sign off only for your own office. Library staff cannot clear Accounting.</p>
+        </article>
+        <article class="card">
+          <p class="text-xs font-medium tracking-wide text-green-700">03</p>
+          <span class="mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("check") }}</span>
+          <h2 class="mt-4 text-base font-semibold text-green-900">Clearance slip</h2>
+          <p class="mt-2 text-sm leading-6">A signed QR slip turns on only when both offices are cleared. A later hold revokes it.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+{% endblock %}

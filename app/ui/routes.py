@@ -13,7 +13,10 @@ bp = Blueprint("ui", __name__)
 
 @bp.get("/")
 def home():
-    return redirect(_destination())
+    user = current_user()
+    if user is not None:
+        return redirect(_destination(user))
+    return render_template("public/landing.html")
 
 
 @bp.get("/login")

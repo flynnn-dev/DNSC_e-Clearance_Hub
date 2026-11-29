@@ -22,6 +22,16 @@ def test_health_returns_ok(client):
     assert response.get_json() == {"status": "ok"}
 
 
+def test_landing_page_offers_sign_in(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    assert "DNSC e-Clearance Hub" in page
+    assert 'href="/login"' in page
+    assert "Sign in" in page
+    assert 'for="password"' not in page
+
+
 def test_home_page_names_the_hub(client):
     response = client.get("/login")
     assert response.status_code == 200

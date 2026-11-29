@@ -9,6 +9,7 @@ let officeStudents = [];
 let statusFilter = "all";
 let page = 1;
 const pageSize = 10;
+const RING = 2 * Math.PI * 52;
 
 function csrfToken() {
   return document.querySelector('input[name="csrf_token"]')?.value || "";
@@ -45,6 +46,24 @@ function setCount(id, value) {
   }
 }
 
+function drawRing(cleared, total) {
+  const ring = document.getElementById("progress-ring");
+  const ratio = total ? cleared / total : 0;
+  const percent = Math.round(ratio * 100);
+  if (ring) {
+    ring.style.strokeDasharray = String(RING);
+    ring.style.strokeDashoffset = String(RING * (1 - ratio));
+  }
+  const percentLabel = document.getElementById("progress-percent");
+  const caption = document.getElementById("progress-caption");
+  if (percentLabel) {
+    percentLabel.textContent = `${percent}%`;
+  }
+  if (caption) {
+    caption.textContent = total ? `${cleared} of ${total} students cleared` : "No students in this office yet";
+  }
+}
+
 function drawBar(id, value, total) {
   const bar = document.getElementById(id);
   const label = document.getElementById(`${id}-value`);
@@ -66,6 +85,7 @@ function render(payload) {
   setCount("count-pending", pending);
   setCount("count-cleared", cleared);
   const total = hold + pending + cleared;
+  drawRing(cleared, total);
   drawBar("graph-hold", hold, total);
   drawBar("graph-pending", pending, total);
   drawBar("graph-cleared", cleared, total);

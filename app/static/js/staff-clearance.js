@@ -45,11 +45,30 @@ function setCount(id, value) {
   }
 }
 
+function drawBar(id, value, total) {
+  const bar = document.getElementById(id);
+  const label = document.getElementById(`${id}-value`);
+  const percent = total ? Math.round((value / total) * 100) : 0;
+  if (bar) {
+    bar.style.width = `${percent}%`;
+  }
+  if (label) {
+    label.textContent = String(value);
+  }
+}
+
 function render(payload) {
   const counts = payload.counts || {};
-  setCount("count-hold", counts.HOLD ?? 0);
-  setCount("count-pending", counts.PENDING ?? 0);
-  setCount("count-cleared", counts.CLEARED ?? 0);
+  const hold = counts.HOLD ?? 0;
+  const pending = counts.PENDING ?? 0;
+  const cleared = counts.CLEARED ?? 0;
+  setCount("count-hold", hold);
+  setCount("count-pending", pending);
+  setCount("count-cleared", cleared);
+  const total = hold + pending + cleared;
+  drawBar("graph-hold", hold, total);
+  drawBar("graph-pending", pending, total);
+  drawBar("graph-cleared", cleared, total);
   officeStudents = payload.students || [];
   drawRows();
 }

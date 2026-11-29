@@ -50,5 +50,28 @@
         </div>
       </a>
     </div>
+
+    <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <section class="card">
+        <h2 class="text-base font-semibold text-green-900">Office Clearance Status</h2>
+        <ul id="office-list" class="mt-2 divide-y divide-slate-100" data-office-base="{{ url_for('ui.student_clearance') }}">
+          <li class="py-3 text-sm text-slate-500">Loading offices.</li>
+        </ul>
+      </section>
+      <article class="card">
+        <h2 class="text-base font-semibold text-green-900">Clearance progress</h2>
+        <div class="relative mx-auto mt-4 h-36 w-36">
+          <svg class="h-36 w-36" viewBox="0 0 120 120" role="img" aria-labelledby="progress-caption">
+            <circle cx="60" cy="60" r="52" fill="none" class="stroke-slate-200" stroke-width="10"></circle>
+            <circle id="progress-ring" cx="60" cy="60" r="52" fill="none" class="stroke-green-700" stroke-width="10" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
+          </svg>
+          <p id="progress-percent" class="absolute inset-0 flex items-center justify-center text-2xl font-semibold text-green-900">0%</p>
+        </div>
+        <p id="progress-caption" class="mt-3 text-center text-sm text-slate-600">No offices linked yet</p>
+        <h2 class="mt-6 flex items-center gap-2 text-base font-semibold text-green-900">{{ icon("calendar", "h-4 w-4") }} Deadline</h2>
+        <p id="clearance-deadline" class="mt-3 text-sm leading-6 text-slate-600">Clearance deadline: loading</p>
+        <a class="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-green-800 underline" href="{{ url_for('ui.student_announcements') }}">Open announcements</a>
+      </article>
+    </div>
   </section>
 {% endblock %}

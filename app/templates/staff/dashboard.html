@@ -1,24 +1,95 @@
 {% extends "staff/shell.html" %}
+{% from "partials/icons.html" import icon, seal %}
 
 {% block title %}Staff dashboard · DNSC e-Clearance Hub{% endblock %}
 
 {% block content %}
-  <h1 class="text-2xl font-semibold tracking-tight text-green-900 sm:text-3xl">Office clearance</h1>
-  <p class="mt-1 text-sm text-slate-600">{{ current_user.office|capitalize }} staff. Open Students to hold or sign off.</p>
+  <h1 class="text-2xl font-semibold tracking-tight text-green-900 sm:text-3xl">{{ current_user.office|capitalize }} office</h1>
+  <p class="mt-1 text-sm text-slate-600">Review this office, then hold or sign off from Students.</p>
   <p id="office-alert" class="mt-4 hidden rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status"></p>
 
-  <section class="mt-6 grid gap-4 sm:grid-cols-3">
-    <a class="card" href="{{ url_for('ui.staff_students', status='HOLD') }}">
-      <h2 class="text-sm font-medium text-slate-500">On hold</h2>
-      <p id="count-hold" class="mt-3 text-4xl font-semibold tracking-tight text-green-900">—</p>
+  <article class="banner">
+    <div class="relative z-10 flex items-center gap-4 p-6 sm:p-7">
+      <span class="rounded-full bg-white p-1 shadow-sm">{{ seal("h-16 w-16") }}</span>
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">DNSC e-Clearance Hub</h2>
+        <p class="mt-1 max-w-xl text-sm leading-6 text-white/85">{{ current_user.office|capitalize }} staff can see only this office. A sign-off here does not clear the other office.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="mt-4 grid gap-4 sm:grid-cols-3">
+    <a class="card flex items-center gap-3" href="{{ url_for('ui.staff_students', status='HOLD') }}">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">{{ icon("clock") }}</span>
+      <div>
+        <p class="text-xs text-slate-500">On hold</p>
+        <p id="count-hold" class="text-lg font-semibold text-green-900">—</p>
+      </div>
     </a>
-    <a class="card" href="{{ url_for('ui.staff_students', status='PENDING') }}">
-      <h2 class="text-sm font-medium text-slate-500">Pending</h2>
-      <p id="count-pending" class="mt-3 text-4xl font-semibold tracking-tight text-green-900">—</p>
+    <a class="card flex items-center gap-3" href="{{ url_for('ui.staff_students', status='PENDING') }}">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-sky-100 text-sky-700">{{ icon("list") }}</span>
+      <div>
+        <p class="text-xs text-slate-500">Pending</p>
+        <p id="count-pending" class="text-lg font-semibold text-green-900">—</p>
+      </div>
     </a>
-    <a class="card" href="{{ url_for('ui.staff_students', status='CLEARED') }}">
-      <h2 class="text-sm font-medium text-slate-500">Cleared</h2>
-      <p id="count-cleared" class="mt-3 text-4xl font-semibold tracking-tight text-green-900">—</p>
+    <a class="card flex items-center gap-3" href="{{ url_for('ui.staff_students', status='CLEARED') }}">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("check") }}</span>
+      <div>
+        <p class="text-xs text-slate-500">Cleared</p>
+        <p id="count-cleared" class="text-lg font-semibold text-green-900">—</p>
+      </div>
+    </a>
+  </section>
+
+  <section class="card mt-4" aria-labelledby="office-graph-title">
+    <h2 id="office-graph-title" class="text-base font-semibold text-green-900">Office mix</h2>
+    <p class="mt-1 text-sm text-slate-600">Share of students in this office.</p>
+    <ul class="mt-4 space-y-4">
+      <li>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600">On hold</span>
+          <span id="graph-hold-value" class="font-medium text-green-900">—</span>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div id="graph-hold" class="h-full rounded-full bg-amber-700" style="width: 0%"></div>
+        </div>
+      </li>
+      <li>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600">Pending</span>
+          <span id="graph-pending-value" class="font-medium text-green-900">—</span>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div id="graph-pending" class="h-full rounded-full bg-sky-700" style="width: 0%"></div>
+        </div>
+      </li>
+      <li>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600">Cleared</span>
+          <span id="graph-cleared-value" class="font-medium text-green-900">—</span>
+        </div>
+        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div id="graph-cleared" class="h-full rounded-full bg-green-700" style="width: 0%"></div>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="mt-4 grid gap-4 md:grid-cols-2">
+    <a class="card flex items-start gap-3" href="{{ url_for('ui.staff_students') }}">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("users") }}</span>
+      <div>
+        <h2 class="text-base font-semibold text-green-900">Students</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-600">Search a student, place a hold, or sign off when nothing is blocking.</p>
+      </div>
+    </a>
+    <a class="card flex items-start gap-3" href="{{ url_for('ui.staff_documents') }}">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">{{ icon("file") }}</span>
+      <div>
+        <h2 class="text-base font-semibold text-green-900">Documents</h2>
+        <p class="mt-1 text-sm leading-6 text-slate-600">Download this office's CSV or JSON report. Student numbers in the file are masked.</p>
+      </div>
     </a>
   </section>
 {% endblock %}

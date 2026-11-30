@@ -37,6 +37,8 @@ def test_home_page_names_the_hub(client):
     assert response.status_code == 200
     page = response.get_data(as_text=True)
     assert "DNSC e-Clearance Hub" in page
+    assert "Welcome Back" in page
+    assert "E-Clearance Hub" in page
     assert "css/app.css" in page
     assert 'for="email"' in page
     assert 'for="password"' in page

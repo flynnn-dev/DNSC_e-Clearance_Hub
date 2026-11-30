@@ -2,7 +2,9 @@
 
 import os
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from psycopg import OperationalError
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.api.clearance import bp as clearance_api_bp
@@ -40,6 +42,20 @@ def create_app() -> Flask:
     def health():
         return jsonify(status="ok")
 
+    @app.errorhandler(Exception)
+    def log_unhandled(error):
+        if isinstance(error, HTTPException):
+            return error.get_response()
+        app.logger.exception("Unhandled %s on %s", type(error).__name__, request.path)
+        return (
+            "<!doctype html>\n<html lang=en>\n"
+            "<title>500 Internal Server Error</title>\n"
+            "<h1>Internal Server Error</h1>\n"
+            "<p>The server encountered an internal error and was unable to complete your request. "
+            "Either the server is overloaded or there is an error in the application.</p>\n",
+            500,
+        )
+
     return app
 
 
@@ -50,11 +66,14 @@ def _account_name(user) -> str:
     fallback = str(user["email"]).split("@", 1)[0]
     if user["role"] != "student":
         return fallback
-    with connect() as connection:
-        row = connection.execute(
-            "SELECT display_name FROM students WHERE user_id = %s",
-            (user["id"],),
-        ).fetchone()
+    try:
+        with connect() as connection:
+            row = connection.execute(
+                "SELECT display_name FROM students WHERE user_id = %s",
+                (user["id"],),
+            ).fetchone()
+    except (OperationalError, ValueError, OSError):
+        return fallback
     if row is None:
         return fallback
     name = str(row[0] or "").strip()

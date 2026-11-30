@@ -47,6 +47,15 @@ def test_dashboards_require_sign_in(client):
     assert client.get("/staff", follow_redirects=False).status_code == 302
 
 
+def test_vercel_function_includes_templates_and_static():
+    import json
+    from pathlib import Path
+
+    config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+    include = config["services"]["web"]["functions"]["api/index.py"]["includeFiles"]
+    assert include == "app/**"
+
+
 def test_vercel_forces_a_secure_session_cookie(monkeypatch):
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.setenv("SECRET_KEY", "test-secret-key")

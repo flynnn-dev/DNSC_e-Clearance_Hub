@@ -2,7 +2,12 @@
   "services": {
     "web": {
       "root": ".",
-      "entrypoint": "api.index:app"
+      "entrypoint": "api.index:app",
+      "functions": {
+        "api/index.py": {
+          "includeFiles": "app/**"
+        }
+      }
     }
   },
   "rewrites": [

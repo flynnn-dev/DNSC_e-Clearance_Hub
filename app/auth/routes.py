@@ -2,7 +2,8 @@
 
 import re
 
-from flask import Blueprint, jsonify, redirect, request, session, url_for
+from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
+from psycopg import OperationalError
 
 from app.auth.session import current_user, login_required
 from app.db.users import connect, find_user_by_email
@@ -22,8 +23,11 @@ def login():
     email, password = _credentials()
     if email is None or password is None:
         return _reject()
-    with connect() as connection:
-        user = find_user_by_email(connection, email)
+    try:
+        with connect() as connection:
+            user = find_user_by_email(connection, email)
+    except (OperationalError, ValueError, OSError):
+        return _unavailable()
     if user is None or not verify_password(password, user["password_hash"]):
         return _reject()
     session.clear()
@@ -81,9 +85,14 @@ def _wants_json() -> bool:
 def _reject():
     if _wants_json():
         return jsonify(error=_FAILURE), 401
-    from flask import render_template
-
     return render_template("auth/login.html", notice=_FAILURE), 401
+
+
+def _unavailable():
+    message = "The database is unavailable. Check DATABASE_URL on the server."
+    if _wants_json():
+        return jsonify(error=message), 503
+    return render_template("auth/login.html", notice=message), 503
 
 
 def _home_for(role: str) -> str:

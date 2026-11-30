@@ -3,6 +3,7 @@
 from functools import wraps
 
 from flask import g, jsonify, redirect, request, session, url_for
+from psycopg import OperationalError
 
 from app.db.users import connect, find_user_by_id
 
@@ -17,8 +18,12 @@ def current_user():
     if not isinstance(user_id, int) or role not in _ROLES:
         g.current_user = None
         return None
-    with connect() as connection:
-        user = find_user_by_id(connection, user_id)
+    try:
+        with connect() as connection:
+            user = find_user_by_id(connection, user_id)
+    except (OperationalError, ValueError, OSError):
+        g.current_user = None
+        return None
     if user is None or user["role"] != role:
         session.clear()
         g.current_user = None
